@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Creador de Dibujos de Cositos</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <audio id="musica" loop autoplay>
+    <source src="tu-musica.mp3" type="audio/mpeg" />
+  </audio>
+
+  <div id="menu-principal" class="pantalla">
+    <h1 class="titulo-animado">Creador de Dibujos de Cositos</h1>
+    <div class="botones-menu">
+      <button onclick="mostrarPaint()">🎨 Comenzar a dibujar</button>
+      <button onclick="toggleOpciones()">⚙️ Opciones</button>
+      <div id="opciones" class="opciones oculto">
+        <button onclick="toggleMusica()"><img src="iconos/bovina.png" /></button>
+        <button onclick="bajarVolumen()">🔉</button>
+        <button onclick="window.open('https://instagram.com/Nestor.Lui05', '_blank')">📷 Instagram</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="pantalla-paint" class="pantalla oculto">
+    <div class="top-bar">
+      <button onclick="volverAlMenu()">🏠 Menú principal</button>
+      <button onclick="deshacer()">↩️ Paso atrás</button>
+      <button onclick="descargarImagen()">💾 Descargar</button>
+    </div>
+
+    <div class="barra-izquierda">
+      <label>Tamaño pincel
+        <input type="range" id="tamanoPincel" min="1" max="50" value="5" />
+      </label>
+      <div class="herramientas">
+        <button onclick="seleccionarHerramienta('lapiz')"><img src="lapiz.png" /></button>
+        <button onclick="seleccionarHerramienta('pincel')"><img src="pincel.png" /></button>
+        <button onclick="seleccionarHerramienta('cuadrado')"><img src="cuadrado pen.png" /></button>
+        <button onclick="seleccionarHerramienta('borrador')"><img src="goma.png" /></button>
+        <button onclick="seleccionarHerramienta('figura')"><img src="figura.png" /></button>
+        <button onclick="seleccionarHerramienta('sticker')"><img src="stikers.png" /></button>
+      </div>
+      <div id="figuras" class="oculto">
+        <button onclick="seleccionarFigura('circuloRelleno')"><img src="circulo.png" /></button>
+        <button onclick="seleccionarFigura('circuloContorno')"><img src="circulo cont.png" /></button>
+        <button onclick="seleccionarFigura('rectanguloRelleno')"><img src="cuadrado.png" /></button>
+        <button onclick="seleccionarFigura('rectanguloContorno')"><img src="cuadrado cont.png" /></button>
+        <button onclick="seleccionarFigura('trianguloRelleno')"><img src="iconos/triangulo_relleno.png" /></button>
+        <button onclick="seleccionarFigura('trianguloContorno')"><img src="iconos/triangulo_contorno.png" /></button>
+      </div>
+      <div id="stickerPanel" class="oculto">
+        <div id="stickerGallery">
+          <img src="figura.png" onclick="agregarSticker(this.src)" />
+          <img src="stikers.png" onclick="agregarSticker(this.src)" />
+          <img src="stickers/flor.png" onclick="agregarSticker(this.src)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="zona-canvas">
+      <div id="canvas-container" style="position: relative;">
+        <canvas id="canvas" width="800" height="600"></canvas>
+      </div>
+    </div>
+    <div class="barra-derecha">
+      <input type="color" id="colorPicker" />
+      <label>Zoom
+        <input type="range" id="zoom" min="0.5" max="2" step="0.1" value="1" />
+      </label>
+      <button onclick="seleccionarHerramienta('cuentagotas')">🎯 Cuentagotas</button>
+      <button onclick="seleccionarHerramienta('texto')">🔤 Texto</button>
+      <button onclick="limpiarCanvas()">🧼 Limpiar</button>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const zoomSlider = document.getElementById("zoom");
+    const canvasContainer = document.getElementById("canvas-container");
+    const figurasPanel = document.getElementById("figuras");
+    const stickerPanel = document.getElementById("stickerPanel");
+    const colorPicker = document.getElementById("colorPicker");
+
+    let herramienta = "lapiz";
+    let figuraSeleccionada = "circuloRelleno";
+    let dibujando = false;
+    let historial = [];
+    let tamano = 5;
+    let textoActivo = false;
+
+    function seleccionarHerramienta(h) {
+      herramienta = h;
+      document.body.style.cursor = `url('iconos/${h}.png'), auto`;
+      figurasPanel.classList.toggle("oculto", h !== "figura");
+      stickerPanel.classList.toggle("oculto", h !== "sticker");
+    }
+
+    function seleccionarFigura(f) {
+      figuraSeleccionada = f;
+    }
+
+    function mostrarPaint() {
+      document.getElementById("menu-principal").classList.add("oculto");
+      document.getElementById("pantalla-paint").classList.remove("oculto");
+    }
+
+    function volverAlMenu() {
+      document.getElementById("pantalla-paint").classList.add("oculto");
+      document.getElementById("menu-principal").classList.remove("oculto");
+    }
+
+    function toggleOpciones() {
+      document.getElementById("opciones").classList.toggle("oculto");
+    }
+
+    function toggleMusica() {
+      const musica = document.getElementById("musica");
+      musica.muted = !musica.muted;
+    }
+
+    function bajarVolumen() {
+      const musica = document.getElementById("musica");
+      musica.volume = Math.max(0, musica.volume - 0.1);
+    }
+
+    function guardarEstado() {
+      historial.push(ctx.getImageData(0, 0, canvas.width, canvas.height));
+    }
+
+    function deshacer() {
+      if (historial.length > 0) {
+        ctx.putImageData(historial.pop(), 0, 0);
+      }
+    }
+
+    function limpiarCanvas() {
+      guardarEstado();
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    }
+
+    canvas.addEventListener("mousedown", (e) => {
+      guardarEstado();
+      const x = e.offsetX;
+      const y = e.offsetY;
+      tamano = document.getElementById("tamanoPincel").value;
+      ctx.lineWidth = tamano;
+      ctx.strokeStyle = colorPicker.value;
+      ctx.fillStyle = colorPicker.value;
+
+      if (herramienta === "figura") {
+        dibujarFigura(x, y);
+      } else if (herramienta === "texto") {
+        const texto = prompt("Escribe tu texto:");
+        if (texto) {
+          ctx.font = `${tamano * 3}px Arial`;
+          ctx.fillText(texto, x, y);
+        }
+      } else {
+        dibujando = true;
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        dibujar(e);
+      }
+    });
+
+    canvas.addEventListener("mouseup", () => {
+      dibujando = false;
+      ctx.beginPath();
+    });
+
+    canvas.addEventListener("mousemove", dibujar);
+
+    function dibujar(e) {
+      if (!dibujando) return;
+      const x = e.offsetX;
+      const y = e.offsetY;
+      ctx.lineWidth = tamano;
+      ctx.strokeStyle = colorPicker.value;
+      ctx.fillStyle = colorPicker.value;
+
+      if (herramienta === "lapiz") {
+        ctx.lineCap = "round";
+        ctx.lineTo(x, y);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+      } else if (herramienta === "pincel") {
+        ctx.beginPath();
+        ctx.arc(x, y, tamano / 2, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (herramienta === "cuadrado") {
+        ctx.fillRect(x - tamano / 2, y - tamano / 2, tamano, tamano);
+      } else if (herramienta === "borrador") {
+        ctx.clearRect(x - tamano / 2, y - tamano / 2, tamano, tamano);
+      } else if (herramienta === "cuentagotas") {
+        const pixel = ctx.getImageData(x, y, 1, 1).data;
+        const hex = `#${[pixel[0], pixel[1], pixel[2]].map(c => c.toString(16).padStart(2, '0')).join('')}`;
+        colorPicker.value = hex;
+        herramienta = "lapiz";
+      }
+    }
+
+    function dibujarFigura(x, y) {
+      ctx.fillStyle = colorPicker.value;
+      ctx.strokeStyle = colorPicker.value;
+      const size = tamano * 2;
+
+      if (figuraSeleccionada === "circuloRelleno") {
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.fill();
+      } else if (figuraSeleccionada === "circuloContorno") {
+        ctx.beginPath();
+        ctx.arc(x, y, size, 0, Math.PI * 2);
+        ctx.stroke();
+      } else if (figuraSeleccionada === "rectanguloRelleno") {
+        ctx.fillRect(x - size, y - size, size * 2, size * 2);
+      } else if (figuraSeleccionada === "rectanguloContorno") {
+        ctx.strokeRect(x - size, y - size, size * 2, size * 2);
+      } else if (figuraSeleccionada === "trianguloRelleno") {
+        ctx.beginPath();
+        ctx.moveTo(x, y - size);
+        ctx.lineTo(x - size, y + size);
+        ctx.lineTo(x + size, y + size);
+        ctx.closePath();
+        ctx.fill();
+      } else if (figuraSeleccionada === "trianguloContorno") {
+        ctx.beginPath();
+        ctx.moveTo(x, y - size);
+        ctx.lineTo(x - size, y + size);
+        ctx.lineTo(x + size, y + size);
+        ctx.closePath();
+        ctx.stroke();
+      }
+    }
+
+    function agregarSticker(src) {
+      const img = new Image();
+      img.src = src;
+      img.onload = () => {
+        const scale = 1;
+        const x = canvas.width / 2 - img.width / 2;
+        const y = canvas.height / 2 - img.height / 2;
+        ctx.drawImage(img, x, y, img.width * scale, img.height * scale);
+      };
+    }
+
+    zoomSlider.addEventListener("input", () => {
+      const zoom = zoomSlider.value;
+      canvasContainer.style.transform = `scale(${zoom})`;
+    });
+
+    function descargarImagen() {
+      const enlace = document.createElement("a");
+      enlace.download = "mi_dibujo.png";
+      enlace.href = canvas.toDataURL();
+      enlace.click();
+    }
+  </script>
+</body>
+</html>

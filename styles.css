@@ -1,0 +1,200 @@
+
+
+/* Reset básico */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: 'Segoe UI', 'Comic Sans MS', sans-serif;
+  background: linear-gradient(to bottom right, #a0d8ff, #d0f0ff);
+  overflow: hidden;
+}
+
+/* Pantallas */
+.pantalla {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.8s ease-in-out;
+}
+
+.oculto {
+  display: none !important;
+}
+
+/* Título animado */
+.titulo-animado {
+  font-size: 3em;
+  font-weight: bold;
+  background: linear-gradient(90deg, #ff6ec4, #7873f5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: flotar 2s infinite ease-in-out;
+  margin-bottom: 30px;
+  text-align: center;
+}
+
+@keyframes flotar {
+  0% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+  100% { transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+/* Botones del menú */
+.botones-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+}
+
+.botones-menu button {
+  padding: 15px 30px;
+  font-size: 1.2em;
+  border: none;
+  border-radius: 12px;
+  background-color: #ffb347;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+  transition: transform 0.2s, background-color 0.3s;
+}
+
+.botones-menu button:hover {
+  transform: scale(1.05);
+  background-color: #ff9447;
+}
+
+/* Opciones */
+.opciones {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+}
+
+.opciones button {
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+.opciones img {
+  width: 40px;
+  height: 40px;
+}
+
+/* Pantalla de dibujo */
+#pantalla-paint {
+  flex-direction: column;
+  padding: 20px;
+  gap: 20px;
+}
+
+/* Barra superior */
+.top-bar {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 10px;
+}
+
+.top-bar button {
+  padding: 10px 20px;
+  font-size: 1em;
+  border: none;
+  border-radius: 8px;
+  background-color: #4caf50;
+  color: white;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
+
+.top-bar button:hover {
+  background-color: #45a049;
+}
+
+/* Layout principal */
+.zona-canvas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-grow: 1;
+}
+
+#canvas-container {
+  background-color: white;
+  border: 6px solid #87ceeb;
+  border-radius: 15px;
+  box-shadow: 0 0 20px rgba(0,0,0,0.1);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+/* Canvas */
+canvas {
+  display: block;
+  background-color: white;
+  border-radius: 10px;
+}
+
+/* Barras laterales */
+.barra-izquierda,
+.barra-derecha {
+  position: absolute;
+  top: 80px;
+  height: calc(100% - 100px);
+  width: 120px;
+  background-color: #c0eaff;
+  border-radius: 10px;
+  box-shadow: 0 0 10px #aaa;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  z-index: 10;
+}
+
+.barra-izquierda {
+  left: 20px;
+}
+
+.barra-derecha {
+  right: 20px;
+}
+
+/* Inputs y selectores */
+input[type="range"],
+input[type="color"],
+select {
+  width: 100%;
+  padding: 5px;
+  border-radius: 5px;
+  border: 1px solid #aaa;
+}
+
+select {
+  background-color: white;
+}
+
+/* Iconos de herramientas */
+.barra-izquierda img,
+.barra-derecha img {
+  width: 40px;
+  height: 40px;
+  cursor: pointer;
+  transition: transform 0.2s;
+}
+
+.barra-izquierda img:hover,
+.barra-derecha img:hover {
+  transform: scale(1.1);
+}
